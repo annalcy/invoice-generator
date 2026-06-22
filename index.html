@@ -16,8 +16,67 @@ body{
   min-height:100vh;
 }
 
-/* ── Screen: two-column layout ── */
-@media screen{
+/* ── Mobile tabs ── */
+@media screen and (max-width:767px){
+  .app{display:block;}
+
+  /* Tab bar */
+  .tab-bar{
+    display:flex;
+    background:#18181b;
+    position:sticky;
+    top:0;
+    z-index:100;
+  }
+  .tab-btn{
+    flex:1;
+    background:none;
+    border:none;
+    border-bottom:2px solid transparent;
+    color:#555;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.1em;
+    padding:13px 8px;
+    text-transform:uppercase;
+    transition:all .15s;
+  }
+  .tab-btn.active{color:#e0e0e0;border-bottom-color:#e0e0e0;}
+
+  .editor{
+    background:#18181b;
+    color:#e0e0e0;
+    padding:22px 18px 32px;
+    display:none;
+  }
+  .editor.tab-active{display:block;}
+
+  .preview-area{
+    padding:16px 12px 32px;
+    display:none;
+  }
+  .preview-area.tab-active{display:block;}
+
+  .invoice-sheet{
+    background:#fff;
+    width:100%;
+    padding:28px 22px 32px;
+    box-shadow:0 2px 16px rgba(0,0,0,.07);
+    font-size:13px;
+  }
+
+  .inv-brand-name{font-size:22px;}
+  .inv-word{font-size:28px;}
+  .inv-table tbody td,.inv-table thead th{font-size:11px;padding:8px 0;}
+  .inv-pay-grid{font-size:11px;}
+}
+
+/* ── Desktop: two-column layout ── */
+@media screen and (min-width:768px){
+  .tab-bar{display:none;}
+
   .app{
     display:grid;
     grid-template-columns:320px 1fr;
@@ -377,8 +436,14 @@ body{
 <body>
 <div class="app">
 
+<!-- ── Mobile tab bar (hidden on desktop) ── -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('editor',this)">✏️ Edit</button>
+  <button class="tab-btn" onclick="switchTab('preview',this)">👁 Preview</button>
+</div>
+
 <!-- ── Sidebar ── -->
-<aside class="editor">
+<aside class="editor tab-active">
   <p class="editor-title">Invoice Editor</p>
 
   <div class="field-group">
@@ -422,7 +487,7 @@ body{
 </aside>
 
 <!-- ── Invoice Preview ── -->
-<main class="preview-area">
+<main class="preview-area" id="preview">
 <div class="invoice-sheet">
 
   <div class="inv-header">
@@ -496,6 +561,14 @@ body{
 </div>
 
 <script>
+// ── Mobile tab switching ──────────────────────────────────────────────────────
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelector('.editor').classList.toggle('tab-active', tab === 'editor');
+  document.querySelector('.preview-area').classList.toggle('tab-active', tab === 'preview');
+}
+
 // ── State ────────────────────────────────────────────────────────────────────
 let items = [];
 let itemCounter = 0;
