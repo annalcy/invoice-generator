@@ -334,8 +334,12 @@ body{
 }
 
 /* ── Print ── */
+@page{
+  size:A4;
+  margin:0; /* removes browser URL/filename header+footer */
+}
 @media print{
-  body{background:#fff;}
+  body{background:#fff;padding:14mm 16mm;}
 
   /* Kill the two-column grid — invoice takes full page */
   .app{display:block!important;}
@@ -343,27 +347,27 @@ body{
   .preview-area{padding:0;display:block;}
   .invoice-sheet{
     box-shadow:none;
-    padding:32px 44px 44px;
+    padding:0;
     max-width:100%;
     width:100%;
     min-height:unset;
   }
 
-  /* Make all light/grey text legible on paper */
-  .inv-word{color:#ccc!important;}
-  .inv-brand-contact{color:#555!important;}
-  .inv-meta{color:#333!important;}
-  .inv-section-label{color:#888!important;}
+  /* Make all text clearly legible on paper */
+  .inv-word{color:#bbb!important;}
+  .inv-brand-contact{color:#444!important;}
+  .inv-meta{color:#222!important;}
+  .inv-section-label{color:#444!important;font-weight:700!important;}
   .inv-client{color:#1a1a1a!important;}
-  .inv-table thead th{color:#555!important;}
+  .inv-table thead th{color:#444!important;}
   .inv-table tbody td{color:#1a1a1a!important;}
-  .inv-pay-grid .lbl{color:#888!important;}
+  .inv-pay-grid .lbl{color:#444!important;font-weight:600!important;}
   .inv-pay-grid .val{color:#1a1a1a!important;}
-  .inv-deposit{color:#666!important;}
-  .inv-thankyou{color:#888!important;}
-  .inv-sig-label{color:#888!important;}
+  .inv-deposit{color:#555!important;}
+  .inv-thankyou{color:#666!important;}
+  .inv-sig-label{color:#555!important;}
 
-  /* Ensure page breaks don't cut through the table awkwardly */
+  /* Avoid page breaks mid-content */
   .inv-table tbody tr{page-break-inside:avoid;}
   .inv-footer{page-break-inside:avoid;}
   .inv-payment{page-break-inside:avoid;}
@@ -407,6 +411,11 @@ body{
   <div class="field-group">
     <label>Deposit / Note (optional)</label>
     <input type="text" id="f-deposit" placeholder="e.g. 50% deposit required before work commences">
+  </div>
+
+  <div class="field-group" style="display:flex;align-items:center;gap:8px;margin-bottom:0;">
+    <input type="checkbox" id="f-sig" checked style="width:auto;accent-color:#aaa;cursor:pointer;">
+    <label for="f-sig" style="text-transform:none;font-size:12px;color:#888;cursor:pointer;letter-spacing:0;">Show signature line</label>
   </div>
 
   <button class="btn-pdf" onclick="window.print()">⬇&nbsp; Download / Print PDF</button>
@@ -476,7 +485,7 @@ body{
 
   <div class="inv-footer">
     <div class="inv-thankyou">Thank you for your business.</div>
-    <div>
+    <div id="o-sig">
       <div class="inv-sig-line"></div>
       <div class="inv-sig-label">Authorised Signature</div>
     </div>
@@ -532,6 +541,9 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('f-deposit').addEventListener('input', e => {
     const el = document.getElementById('o-deposit');
     el.textContent = e.target.value ? `* ${e.target.value}` : '';
+  });
+  document.getElementById('f-sig').addEventListener('change', e => {
+    document.getElementById('o-sig').style.display = e.target.checked ? '' : 'none';
   });
 
   addItem();
