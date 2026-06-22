@@ -61,7 +61,8 @@ body{
   .editor input[type=text],
   .editor input[type=date],
   .editor input[type=number],
-  .editor textarea{
+  .editor textarea,
+  .item-row textarea{
     width:100%;
     background:#222;
     border:1px solid #2e2e2e;
@@ -99,9 +100,14 @@ body{
     grid-template-columns:1fr 44px 78px 22px;
     gap:5px;
     margin-bottom:6px;
-    align-items:center;
+    align-items:start;
   }
   .item-row input{font-size:12px;padding:6px 7px;}
+  .item-row textarea.desc-input{
+    font-size:12px;padding:6px 7px;
+    min-height:32px;resize:vertical;
+    line-height:1.5;
+  }
 
   .btn-rm{
     background:none;border:none;color:#3a3a3a;
@@ -564,8 +570,8 @@ function updateItem(id, field, value) {
 function renderEditor() {
   document.getElementById('items-list').innerHTML = items.map(it => `
     <div class="item-row">
-      <input type="text" value="${esc(it.desc)}" placeholder="Item description"
-        oninput="updateItem(${it.id},'desc',this.value)">
+      <textarea class="desc-input" placeholder="Item description&#10;Press Enter for new lines"
+        oninput="updateItem(${it.id},'desc',this.value)">${esc(it.desc)}</textarea>
       <input type="number" value="${it.qty}" min="1" step="1" style="text-align:center"
         oninput="updateItem(${it.id},'qty',this.value)">
       <input type="number" value="${it.price}" min="0" step="0.01" placeholder="0.00"
