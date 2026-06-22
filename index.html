@@ -256,7 +256,7 @@ body{
   line-height:1.5;
 }
 .inv-table tbody td:nth-child(n+2){text-align:right;}
-.inv-table tbody td:nth-child(1){padding-right:20px;}
+.inv-table tbody td:nth-child(1){padding-right:20px;word-break:break-word;white-space:pre-wrap;}
 
 .inv-table tbody tr:last-child td{border-bottom:none;}
 
@@ -330,14 +330,37 @@ body{
 /* ── Print ── */
 @media print{
   body{background:#fff;}
+
+  /* Kill the two-column grid — invoice takes full page */
+  .app{display:block!important;}
   .editor{display:none!important;}
   .preview-area{padding:0;display:block;}
   .invoice-sheet{
     box-shadow:none;
-    padding:32px 40px 40px;
+    padding:32px 44px 44px;
     max-width:100%;
+    width:100%;
     min-height:unset;
   }
+
+  /* Make all light/grey text legible on paper */
+  .inv-word{color:#ccc!important;}
+  .inv-brand-contact{color:#555!important;}
+  .inv-meta{color:#333!important;}
+  .inv-section-label{color:#888!important;}
+  .inv-client{color:#1a1a1a!important;}
+  .inv-table thead th{color:#555!important;}
+  .inv-table tbody td{color:#1a1a1a!important;}
+  .inv-pay-grid .lbl{color:#888!important;}
+  .inv-pay-grid .val{color:#1a1a1a!important;}
+  .inv-deposit{color:#666!important;}
+  .inv-thankyou{color:#888!important;}
+  .inv-sig-label{color:#888!important;}
+
+  /* Ensure page breaks don't cut through the table awkwardly */
+  .inv-table tbody tr{page-break-inside:avoid;}
+  .inv-footer{page-break-inside:avoid;}
+  .inv-payment{page-break-inside:avoid;}
 }
 </style>
 </head>
@@ -391,8 +414,8 @@ body{
     <div>
       <div class="inv-brand-name">Anna Li Studio</div>
       <div class="inv-brand-contact">
-        annalcy923@gmail.com<br>
-        +852 9359 5353
+        <span style="display:block">annalcy923@gmail.com</span>
+        <span style="display:block">+852 9359 5353</span>
       </div>
     </div>
     <div>
