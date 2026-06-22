@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice — Anna Li Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+/* ── Base ── */
+body{
+  font-family:'Inter',sans-serif;
+  background:#f2f1ef;
+  color:#1a1a1a;
+  min-height:100vh;
+}
+
+/* ── Screen: two-column layout ── */
+@media screen{
+  .app{
+    display:grid;
+    grid-template-columns:320px 1fr;
+    min-height:100vh;
+  }
+
+  /* Editor sidebar */
+  .editor{
+    background:#18181b;
+    color:#e0e0e0;
+    padding:28px 22px 40px;
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+    scrollbar-width:thin;
+    scrollbar-color:#333 transparent;
+  }
+
+  .editor-title{
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#555;
+    margin-bottom:22px;
+  }
+
+  .field-group{margin-bottom:16px;}
+
+  .field-group label{
+    display:block;
+    font-size:10px;
+    font-weight:500;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:#555;
+    margin-bottom:5px;
+  }
+
+  .editor input[type=text],
+  .editor input[type=date],
+  .editor input[type=number],
+  .editor textarea{
+    width:100%;
+    background:#222;
+    border:1px solid #2e2e2e;
+    border-radius:5px;
+    color:#e0e0e0;
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    padding:7px 9px;
+    outline:none;
+    transition:border-color .15s;
+    -webkit-appearance:none;
+  }
+  .editor input:focus,.editor textarea:focus{border-color:#555;}
+
+  .editor textarea{resize:vertical;min-height:68px;line-height:1.5;}
+
+  .sep{height:1px;background:#222;margin:20px 0;}
+
+  /* Items in editor */
+  .col-heads{
+    display:grid;
+    grid-template-columns:1fr 44px 78px 22px;
+    gap:5px;
+    margin-bottom:5px;
+  }
+  .col-heads span{
+    font-size:9px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#444;
+  }
+
+  .item-row{
+    display:grid;
+    grid-template-columns:1fr 44px 78px 22px;
+    gap:5px;
+    margin-bottom:6px;
+    align-items:center;
+  }
+  .item-row input{font-size:12px;padding:6px 7px;}
+
+  .btn-rm{
+    background:none;border:none;color:#3a3a3a;
+    cursor:pointer;font-size:17px;line-height:1;
+    padding:0;transition:color .15s;
+  }
+  .btn-rm:hover{color:#e05;}
+
+  .btn-add{
+    background:none;
+    border:1px dashed #2e2e2e;
+    border-radius:5px;
+    color:#444;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    font-size:11.5px;
+    padding:7px;
+    width:100%;
+    text-align:center;
+    margin-top:4px;
+    transition:all .15s;
+  }
+  .btn-add:hover{border-color:#555;color:#aaa;}
+
+  .btn-pdf{
+    background:#e8e5df;
+    border:none;
+    border-radius:6px;
+    color:#18181b;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.04em;
+    padding:11px 16px;
+    width:100%;
+    margin-top:22px;
+    transition:opacity .15s;
+  }
+  .btn-pdf:hover{opacity:.85;}
+
+  /* Preview area */
+  .preview-area{
+    padding:40px 32px;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+  }
+
+  .invoice-sheet{
+    background:#fff;
+    width:100%;
+    max-width:700px;
+    min-height:940px;
+    padding:56px 60px 60px;
+    box-shadow:0 2px 32px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.04);
+  }
+}
+
+/* ── Invoice (shared: screen + print) ── */
+
+/* Header */
+.inv-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  padding-bottom:36px;
+  border-bottom:1px solid #e8e8e8;
+}
+
+.inv-brand-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:30px;
+  font-weight:300;
+  letter-spacing:.08em;
+  color:#1a1a1a;
+  margin-bottom:10px;
+  line-height:1;
+}
+
+.inv-brand-contact{
+  font-size:11px;
+  color:#999;
+  line-height:2;
+}
+
+.inv-word{
+  font-family:'Cormorant Garamond',serif;
+  font-size:40px;
+  font-weight:300;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:#d8d8d8;
+  display:block;
+  text-align:right;
+  margin-bottom:10px;
+  line-height:1;
+}
+
+.inv-meta{
+  font-size:11.5px;
+  line-height:2;
+  text-align:right;
+  color:#888;
+}
+.inv-meta strong{color:#1a1a1a;font-weight:500;}
+
+/* Issued to */
+.inv-section{margin-top:32px;}
+.inv-section-label{
+  font-size:9.5px;
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#bbb;
+  margin-bottom:8px;
+}
+.inv-client{
+  font-size:13.5px;
+  line-height:1.75;
+  color:#1a1a1a;
+  min-height:52px;
+  white-space:pre-wrap;
+}
+
+/* Table */
+.inv-table-wrap{margin-top:32px;}
+
+.inv-table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+.inv-table thead th{
+  font-size:9.5px;
+  font-weight:600;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#bbb;
+  padding:0 0 10px;
+  border-bottom:1px solid #1a1a1a;
+  text-align:left;
+}
+.inv-table thead th:nth-child(n+2){text-align:right;}
+
+.inv-table tbody td{
+  font-size:13px;
+  color:#1a1a1a;
+  padding:13px 0;
+  border-bottom:1px solid #f0f0f0;
+  vertical-align:top;
+  line-height:1.5;
+}
+.inv-table tbody td:nth-child(n+2){text-align:right;}
+.inv-table tbody td:nth-child(1){padding-right:20px;}
+
+.inv-table tbody tr:last-child td{border-bottom:none;}
+
+/* Total */
+.inv-total-wrap{
+  display:flex;
+  justify-content:flex-end;
+  margin-top:16px;
+}
+.inv-total-box{
+  min-width:210px;
+  border-top:2px solid #1a1a1a;
+  padding-top:12px;
+}
+.inv-total-final{
+  display:flex;
+  justify-content:space-between;
+  font-size:14px;
+  font-weight:600;
+  color:#1a1a1a;
+}
+
+/* Payment */
+.inv-payment{margin-top:44px;}
+.inv-pay-grid{
+  display:grid;
+  grid-template-columns:130px 1fr;
+  gap:3px 12px;
+  font-size:12px;
+  margin-top:10px;
+}
+.inv-pay-grid .lbl{color:#bbb;font-weight:500;line-height:1.9;}
+.inv-pay-grid .val{color:#1a1a1a;line-height:1.9;}
+.inv-deposit{
+  margin-top:14px;
+  font-size:11px;
+  color:#aaa;
+  font-style:italic;
+}
+
+/* Footer */
+.inv-footer{
+  margin-top:56px;
+  padding-top:28px;
+  border-top:1px solid #ebebeb;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+}
+.inv-thankyou{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;
+  font-weight:300;
+  font-style:italic;
+  color:#aaa;
+}
+.inv-sig-line{
+  width:160px;
+  border-bottom:1px solid #1a1a1a;
+  height:36px;
+  margin-bottom:5px;
+}
+.inv-sig-label{
+  font-size:9px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#bbb;
+  text-align:right;
+}
+
+/* ── Print ── */
+@media print{
+  body{background:#fff;}
+  .editor{display:none!important;}
+  .preview-area{padding:0;display:block;}
+  .invoice-sheet{
+    box-shadow:none;
+    padding:32px 40px 40px;
+    max-width:100%;
+    min-height:unset;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── Sidebar ── -->
+<aside class="editor">
+  <p class="editor-title">Invoice Editor</p>
+
+  <div class="field-group">
+    <label>Date Issued</label>
+    <input type="date" id="f-date">
+  </div>
+
+  <div class="field-group">
+    <label>Invoice No</label>
+    <input type="text" id="f-no" placeholder="e.g. 260622-01">
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="field-group">
+    <label>Issued To</label>
+    <textarea id="f-client" placeholder="Client name&#10;Company&#10;Address"></textarea>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="col-heads">
+    <span>Description</span><span>Qty</span><span>Unit Price</span><span></span>
+  </div>
+  <div id="items-list"></div>
+  <button class="btn-add" onclick="addItem()">+ Add line item</button>
+
+  <div class="sep"></div>
+
+  <div class="field-group">
+    <label>Deposit / Note (optional)</label>
+    <input type="text" id="f-deposit" placeholder="e.g. 50% deposit required before work commences">
+  </div>
+
+  <button class="btn-pdf" onclick="window.print()">⬇&nbsp; Download / Print PDF</button>
+</aside>
+
+<!-- ── Invoice Preview ── -->
+<main class="preview-area">
+<div class="invoice-sheet">
+
+  <div class="inv-header">
+    <div>
+      <div class="inv-brand-name">Anna Li Studio</div>
+      <div class="inv-brand-contact">
+        annalcy923@gmail.com<br>
+        +852 9359 5353
+      </div>
+    </div>
+    <div>
+      <span class="inv-word">Invoice</span>
+      <div class="inv-meta">
+        No.&ensp;<strong id="o-no">—</strong><br>
+        <span id="o-date">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="inv-section">
+    <div class="inv-section-label">Issued To</div>
+    <div class="inv-client" id="o-client">—</div>
+  </div>
+
+  <div class="inv-table-wrap">
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Qty</th>
+          <th>Unit Price</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody id="o-items">
+        <tr><td colspan="4" style="color:#ddd;font-size:12px;padding:20px 0;text-align:center;">Add line items on the left</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="inv-total-wrap">
+    <div class="inv-total-box">
+      <div class="inv-total-final">
+        <span>Total (HKD)</span>
+        <span id="o-total">HK$0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="inv-payment">
+    <div class="inv-section-label">Payment Details</div>
+    <div class="inv-pay-grid">
+      <span class="lbl">Bank</span>         <span class="val">HSBC</span>
+      <span class="lbl">Account No</span>   <span class="val">088 641352 833</span>
+      <span class="lbl">Account Name</span> <span class="val">LI CHEUK YU ANNA</span>
+      <span class="lbl">PayMe / FPS</span>  <span class="val">+852 9359 5353 (93595353)</span>
+    </div>
+    <div class="inv-deposit" id="o-deposit"></div>
+  </div>
+
+  <div class="inv-footer">
+    <div class="inv-thankyou">Thank you for your business.</div>
+    <div>
+      <div class="inv-sig-line"></div>
+      <div class="inv-sig-label">Authorised Signature</div>
+    </div>
+  </div>
+
+</div>
+</main>
+</div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+let items = [];
+let itemCounter = 0;
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const d = new Date();
+  const yy = String(d.getFullYear()).slice(2);
+  const mm = String(d.getMonth() + 1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  const iso = `${d.getFullYear()}-${mm}-${dd}`;
+
+  // Auto-generate invoice number with localStorage counter per date
+  const prefix = `${yy}${mm}${dd}`;
+  const key = `inv_seq_${prefix}`;
+  const seq = parseInt(localStorage.getItem(key) || '0') + 1;
+  localStorage.setItem(key, seq);
+  const invNo = `${prefix}-${String(seq).padStart(2,'0')}`;
+
+  document.getElementById('f-date').value = iso;
+  document.getElementById('f-no').value = invNo;
+  setDatePreview(iso);
+  document.getElementById('o-no').textContent = invNo;
+
+  // Wire inputs
+  document.getElementById('f-date').addEventListener('input', e => {
+    setDatePreview(e.target.value);
+    if (e.target.value) {
+      const [y,m,d2] = e.target.value.split('-');
+      const p = `${y.slice(2)}${m}${d2}`;
+      const cur = document.getElementById('f-no').value;
+      const s = cur.includes('-') ? cur.split('-').slice(1).join('-') : '01';
+      document.getElementById('f-no').value = `${p}-${s}`;
+      document.getElementById('o-no').textContent = document.getElementById('f-no').value;
+    }
+  });
+  document.getElementById('f-no').addEventListener('input', e => {
+    document.getElementById('o-no').textContent = e.target.value || '—';
+  });
+  document.getElementById('f-client').addEventListener('input', e => {
+    document.getElementById('o-client').textContent = e.target.value.trim() || '—';
+  });
+  document.getElementById('f-deposit').addEventListener('input', e => {
+    const el = document.getElementById('o-deposit');
+    el.textContent = e.target.value ? `* ${e.target.value}` : '';
+  });
+
+  addItem();
+});
+
+function setDatePreview(val) {
+  if (!val) { document.getElementById('o-date').textContent = '—'; return; }
+  const d = new Date(val + 'T12:00:00');
+  document.getElementById('o-date').textContent =
+    d.toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
+}
+
+// ── Line items ────────────────────────────────────────────────────────────────
+function addItem() {
+  const id = ++itemCounter;
+  items.push({ id, desc:'', qty:1, price:'' });
+  renderEditor();
+  renderPreview();
+}
+
+function removeItem(id) {
+  items = items.filter(i => i.id !== id);
+  renderEditor();
+  renderPreview();
+}
+
+function updateItem(id, field, value) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  if (field === 'qty') item.qty = parseFloat(value) || 1;
+  else if (field === 'price') item.price = value === '' ? '' : (parseFloat(value) || 0);
+  else item.desc = value;
+  renderPreview();
+}
+
+function renderEditor() {
+  document.getElementById('items-list').innerHTML = items.map(it => `
+    <div class="item-row">
+      <input type="text" value="${esc(it.desc)}" placeholder="Item description"
+        oninput="updateItem(${it.id},'desc',this.value)">
+      <input type="number" value="${it.qty}" min="1" step="1" style="text-align:center"
+        oninput="updateItem(${it.id},'qty',this.value)">
+      <input type="number" value="${it.price}" min="0" step="0.01" placeholder="0.00"
+        style="text-align:right" oninput="updateItem(${it.id},'price',this.value)">
+      <button class="btn-rm" onclick="removeItem(${it.id})" title="Remove">×</button>
+    </div>
+  `).join('');
+}
+
+function renderPreview() {
+  const tbody = document.getElementById('o-items');
+  if (items.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:#ddd;font-size:12px;padding:20px 0;text-align:center;">Add line items on the left</td></tr>';
+    document.getElementById('o-total').textContent = 'HK$0.00';
+    return;
+  }
+  let grand = 0;
+  tbody.innerHTML = items.map(it => {
+    const p = parseFloat(it.price) || 0;
+    const q = parseFloat(it.qty) || 1;
+    const total = p * q;
+    grand += total;
+    return `<tr>
+      <td>${it.desc ? esc(it.desc) : '<span style="color:#ccc">—</span>'}</td>
+      <td>${q}</td>
+      <td>${fmt(p)}</td>
+      <td>${fmt(total)}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('o-total').textContent = fmt(grand);
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function fmt(n) {
+  return 'HK$' + Number(n).toLocaleString('en-HK', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
